@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from urllib.parse import urljoin
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
+from core.html import attr
 from core.models import Finding, PageResult, Severity
 
 _OWASP_REF = "A02:2021 - Cryptographic Failures"
@@ -19,7 +20,9 @@ def check(page: PageResult) -> list[Finding]:
     soup = BeautifulSoup(page.text, "html.parser")
 
     for form in soup.find_all("form"):
-        action = form.get("action") or page.url
+        if not isinstance(form, Tag):
+            continue
+        action = attr(form, "action") or page.url
         absolute_action = urljoin(page.url, action)
         has_password = form.find("input", attrs={"type": "password"}) is not None
 
@@ -55,10 +58,10 @@ def check(page: PageResult) -> list[Finding]:
             )
         )
     else:
-        mixed = []
-        for tag_name, attr in _MIXED_CONTENT_TAGS:
+        mixed: list[str] = []
+        for tag_name, attr_name in _MIXED_CONTENT_TAGS:
             for tag in soup.find_all(tag_name):
-                value = tag.get(attr)
+                value = attr(tag, attr_name)
                 if value and urljoin(page.url, value).startswith("http://"):
                     mixed.append(urljoin(page.url, value))
         if mixed:

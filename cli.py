@@ -15,7 +15,9 @@ _SEVERITY_CHOICES = [s.value for s in Severity]
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="webaudit", description="Basic web security auditor (own apps only).")
+    parser = argparse.ArgumentParser(
+        prog="webaudit", description="Basic web security auditor (own apps only)."
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     scan = subparsers.add_parser("scan", help="Crawl a target and report OWASP-mapped findings.")
@@ -24,7 +26,9 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--max-depth", type=int, default=2)
     scan.add_argument("--timeout", type=float, default=10.0)
     scan.add_argument("--user-agent", default="webaudit/1.0 (+educational security scanner)")
-    scan.add_argument("--no-robots", action="store_true", help="Ignore robots.txt (respected by default).")
+    scan.add_argument(
+        "--no-robots", action="store_true", help="Ignore robots.txt (respected by default)."
+    )
     scan.add_argument(
         "--active-probes",
         action="store_true",
@@ -43,7 +47,9 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Exit 1 if any finding at or above this severity is present (for CI gating).",
     )
-    scan.add_argument("--verbose", action="store_true", help="Print each page as it's crawled, to stderr.")
+    scan.add_argument(
+        "--verbose", action="store_true", help="Print each page as it's crawled, to stderr."
+    )
     scan.set_defaults(func=_cmd_scan)
 
     return parser

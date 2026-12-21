@@ -6,6 +6,7 @@ import re
 
 from bs4 import BeautifulSoup, Comment
 
+from core.html import attr
 from core.models import Finding, PageResult, Severity
 
 _OWASP_REF = "A06:2021 - Vulnerable and Outdated Components"
@@ -54,16 +55,17 @@ def check(page: PageResult) -> list[Finding]:
 
     soup = BeautifulSoup(page.text, "html.parser")
     generator = soup.find("meta", attrs={"name": re.compile("^generator$", re.IGNORECASE)})
-    if generator and generator.get("content"):
+    generator_content = attr(generator, "content")
+    if generator_content:
         findings.append(
             Finding(
                 check_id="exposure.generator-meta",
                 category="exposure",
                 severity=Severity.INFO,
                 title="HTML generator meta tag discloses CMS/framework",
-                description="A <meta name=\"generator\"> tag reveals the CMS or framework in use.",
+                description='A <meta name="generator"> tag reveals the CMS or framework in use.',
                 url=page.url,
-                evidence=generator["content"],
+                evidence=generator_content,
                 remediation="Remove the generator meta tag from the page template.",
                 owasp_ref=_OWASP_REF,
             )
@@ -71,7 +73,7 @@ def check(page: PageResult) -> list[Finding]:
 
     comments = soup.find_all(string=lambda text: isinstance(text, Comment))
     for comment in comments:
-        if _VERSION_RE.search(comment):
+        if _VERSION_RE.search(str(comment)):
             findings.append(
                 Finding(
                     check_id="exposure.html-comment-version",

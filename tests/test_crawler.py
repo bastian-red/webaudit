@@ -15,14 +15,21 @@ def _config(**overrides) -> AuditConfig:
 
 @responses.activate
 def test_crawl_follows_same_origin_links():
-    responses.add(responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200)
+    responses.add(
+        responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200
+    )
     responses.add(
         responses.GET,
         "http://example.test/",
         body='<html><body><a href="/page1">p1</a><a href="https://other.test/x">external</a></body></html>',
         status=200,
     )
-    responses.add(responses.GET, "http://example.test/page1", body="<html><body>page1</body></html>", status=200)
+    responses.add(
+        responses.GET,
+        "http://example.test/page1",
+        body="<html><body>page1</body></html>",
+        status=200,
+    )
 
     pages = list(Crawler(_config()).crawl("http://example.test/"))
     urls = {p.url for p in pages}
@@ -31,7 +38,9 @@ def test_crawl_follows_same_origin_links():
 
 @responses.activate
 def test_crawl_respects_max_pages():
-    responses.add(responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200)
+    responses.add(
+        responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200
+    )
     responses.add(
         responses.GET,
         "http://example.test/",
@@ -39,7 +48,9 @@ def test_crawl_respects_max_pages():
         status=200,
     )
     for path in ("a", "b", "c"):
-        responses.add(responses.GET, f"http://example.test/{path}", body="<html></html>", status=200)
+        responses.add(
+            responses.GET, f"http://example.test/{path}", body="<html></html>", status=200
+        )
 
     pages = list(Crawler(_config(max_pages=2)).crawl("http://example.test/"))
     assert len(pages) == 2
@@ -47,7 +58,9 @@ def test_crawl_respects_max_pages():
 
 @responses.activate
 def test_crawl_respects_max_depth_zero_only_fetches_seed():
-    responses.add(responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200)
+    responses.add(
+        responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200
+    )
     responses.add(
         responses.GET,
         "http://example.test/",
@@ -61,7 +74,9 @@ def test_crawl_respects_max_depth_zero_only_fetches_seed():
 
 @responses.activate
 def test_crawl_respects_robots_disallow():
-    responses.add(responses.GET, "http://example.test/robots.txt", body=_ROBOTS_DISALLOW_PRIVATE, status=200)
+    responses.add(
+        responses.GET, "http://example.test/robots.txt", body=_ROBOTS_DISALLOW_PRIVATE, status=200
+    )
     responses.add(
         responses.GET,
         "http://example.test/",
@@ -84,7 +99,9 @@ def test_crawl_ignores_robots_when_disabled():
         body='<html><body><a href="/private/secret">s</a></body></html>',
         status=200,
     )
-    responses.add(responses.GET, "http://example.test/private/secret", body="<html></html>", status=200)
+    responses.add(
+        responses.GET, "http://example.test/private/secret", body="<html></html>", status=200
+    )
 
     pages = list(Crawler(_config(respect_robots=False)).crawl("http://example.test/"))
     urls = {p.url for p in pages}
@@ -93,7 +110,9 @@ def test_crawl_ignores_robots_when_disabled():
 
 @responses.activate
 def test_crawl_captures_multiple_set_cookie_headers():
-    responses.add(responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200)
+    responses.add(
+        responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200
+    )
     responses.add(
         responses.GET,
         "http://example.test/",
@@ -108,7 +127,9 @@ def test_crawl_captures_multiple_set_cookie_headers():
 
 @responses.activate
 def test_crawl_skips_unreachable_pages_without_raising():
-    responses.add(responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200)
+    responses.add(
+        responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200
+    )
     responses.add(responses.GET, "http://example.test/", body="<html></html>", status=500)
 
     pages = list(Crawler(_config()).crawl("http://example.test/"))
@@ -118,7 +139,9 @@ def test_crawl_skips_unreachable_pages_without_raising():
 
 @responses.activate
 def test_on_page_callback_invoked_per_page():
-    responses.add(responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200)
+    responses.add(
+        responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200
+    )
     responses.add(responses.GET, "http://example.test/", body="<html></html>", status=200)
 
     seen = []

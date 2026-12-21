@@ -25,7 +25,9 @@ def test_x_powered_by_always_flagged():
 
 
 def test_generator_meta_tag_flagged():
-    page = make_page(text='<html><head><meta name="generator" content="WordPress 6.4"></head></html>')
+    page = make_page(
+        text='<html><head><meta name="generator" content="WordPress 6.4"></head></html>'
+    )
     ids = _ids(check(page))
     assert "exposure.generator-meta" in ids
 

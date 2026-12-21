@@ -35,7 +35,9 @@ def test_fully_flagged_cookie_yields_no_findings():
 
 
 def test_http_page_does_not_require_secure_flag():
-    page = make_page(url="http://example.test/", cookies=["sessionid=abc123; HttpOnly; SameSite=Lax"])
+    page = make_page(
+        url="http://example.test/", cookies=["sessionid=abc123; HttpOnly; SameSite=Lax"]
+    )
     ids = _ids(check(page))
     assert "cookies.missing-secure" not in ids
 

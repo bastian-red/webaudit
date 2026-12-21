@@ -1,5 +1,7 @@
 # webaudit
 
+[![CI](https://github.com/bastian-red/project011--webaudit/actions/workflows/ci.yml/badge.svg)](https://github.com/bastian-red/project011--webaudit/actions/workflows/ci.yml)
+
 A basic web security auditor: crawl a target, run it through OWASP-mapped
 checks (security headers, cookie flags, HTTPS/mixed-content, version
 disclosure, and an opt-in active probe for exposed sensitive files), and

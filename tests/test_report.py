@@ -4,7 +4,13 @@ from core.models import Finding, Severity
 from report.generator import build_report, render_html, render_json, render_text
 
 
-def _finding(check_id="a", url="https://example.test/", severity=Severity.HIGH, evidence="", category="headers"):
+def _finding(
+    check_id="a",
+    url="https://example.test/",
+    severity=Severity.HIGH,
+    evidence="",
+    category="headers",
+):
     return Finding(
         check_id=check_id,
         category=category,

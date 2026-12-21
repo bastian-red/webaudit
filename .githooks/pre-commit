@@ -1,17 +1,40 @@
 #!/usr/bin/env bash
+# Shared pre-commit hook: the repo's gate tests, then gitleaks on the staged
+# changes. Any failure blocks the commit. Never bypass it with --no-verify.
+#
+# Install in a repo:
+#   mkdir -p .githooks && cp hooks/pre-commit .githooks/pre-commit
+#   git config core.hooksPath .githooks
+#
+# Gate command, in order of precedence:
+#   1. git config hooks.gate "<command>"   (use "none" to skip the gate)
+#   2. a Python project (pyproject.toml, pytest.ini or tests/): pytest -q,
+#      from .venv when it exists
+#   3. otherwise no gate, only the secret scan
 set -euo pipefail
 
-repo_root="$(git rev-parse --show-toplevel)"
-cd "$repo_root"
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
 
-echo "[pre-commit] running gate tests..."
-if [ -x ".venv/bin/pytest" ]; then
-    PYTHONPATH= .venv/bin/pytest -q
-else
-    PYTHONPATH= python3 -m pytest -q
+gate="$(git config --get hooks.gate || true)"
+if [ -z "$gate" ] && { [ -f pyproject.toml ] || [ -f pytest.ini ] || [ -d tests ]; }; then
+    if [ -x .venv/bin/pytest ]; then
+        gate="PYTHONPATH= .venv/bin/pytest -q"
+    elif python3 -c "import pytest" 2>/dev/null; then
+        gate="PYTHONPATH= python3 -m pytest -q"
+    else
+        echo "[pre-commit] Python project but pytest is not installed (.venv/bin/pytest or python3 -m pytest)" >&2
+        exit 1
+    fi
 fi
 
-echo "[pre-commit] running gitleaks..."
+if [ -n "$gate" ] && [ "$gate" != "none" ]; then
+    echo "[pre-commit] gate: $gate"
+    bash -c "$gate"
+else
+    echo "[pre-commit] no gate tests configured"
+fi
+
 gitleaks_bin="$(command -v gitleaks || true)"
 if [ -z "$gitleaks_bin" ] && [ -x "$HOME/.local/bin/gitleaks" ]; then
     gitleaks_bin="$HOME/.local/bin/gitleaks"
@@ -20,6 +43,7 @@ if [ -z "$gitleaks_bin" ]; then
     echo "[pre-commit] gitleaks not found (checked PATH and ~/.local/bin)" >&2
     exit 1
 fi
-"$gitleaks_bin" protect --staged --redact --no-banner
+echo "[pre-commit] gitleaks on staged changes"
+"$gitleaks_bin" git --pre-commit --staged --redact --no-banner --exit-code 1 .
 
 echo "[pre-commit] OK"

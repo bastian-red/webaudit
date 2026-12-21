@@ -20,7 +20,9 @@ _REQUIRED_HEADERS_HTTPS = {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": "geolocation=()",
 }
-_REQUIRED_HEADERS_HTTP = {k: v for k, v in _REQUIRED_HEADERS_HTTPS.items() if k != "Strict-Transport-Security"}
+_REQUIRED_HEADERS_HTTP = {
+    k: v for k, v in _REQUIRED_HEADERS_HTTPS.items() if k != "Strict-Transport-Security"
+}
 
 
 def generate_header_cases(seed: int, n: int) -> list[tuple[PageResult, bool]]:
@@ -39,7 +41,9 @@ def generate_header_cases(seed: int, n: int) -> list[tuple[PageResult, bool]]:
             for key in rng.sample(list(required), missing_count):
                 del headers[key]
 
-        cases.append((PageResult(url=url, status_code=200, headers=headers, text="<html></html>"), is_secure))
+        cases.append(
+            (PageResult(url=url, status_code=200, headers=headers, text="<html></html>"), is_secure)
+        )
 
     # Adversarial edge cases.
     cases.append(
@@ -90,7 +94,14 @@ def generate_cookie_cases(seed: int, n: int) -> list[tuple[PageResult, bool]]:
                 is_secure = True  # accidentally generated a secure cookie; relabel
 
         url = f"https://synthetic.test/cookies/{i}"
-        cases.append((PageResult(url=url, status_code=200, headers={}, text="<html></html>", cookies=[cookie]), is_secure))
+        cases.append(
+            (
+                PageResult(
+                    url=url, status_code=200, headers={}, text="<html></html>", cookies=[cookie]
+                ),
+                is_secure,
+            )
+        )
 
     # Adversarial: SameSite=None without Secure must be flagged even if HttpOnly is set.
     cases.append(

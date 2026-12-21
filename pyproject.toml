@@ -1,0 +1,21 @@
+# Tool configuration only. This is not an installable package on purpose: the
+# top-level packages (core, ui, storage, ...) have generic names that would
+# collide in site-packages. Run it from the repo root; dependencies are pinned
+# in requirements.txt (runtime) and requirements-dev.txt (tests and linters).
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+# ruff format owns line length; what it cannot wrap is string literals and URLs.
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+explicit_package_bases = true
+exclude = ['^\.venv/', '^tests/', '^samples/']

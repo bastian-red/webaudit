@@ -15,7 +15,9 @@ _BASELINE_RE = re.compile(r"http://example\.test/__webaudit_probe_.*")
 
 
 def _config(**overrides) -> AuditConfig:
-    defaults = dict(max_pages=20, max_depth=2, timeout=5.0, respect_robots=True, i_understand_lab=False)
+    defaults = dict(
+        max_pages=20, max_depth=2, timeout=5.0, respect_robots=True, i_understand_lab=False
+    )
     defaults.update(overrides)
     return AuditConfig(**defaults)
 
@@ -44,7 +46,9 @@ def test_build_config_maps_args_to_audit_config():
 
 @responses.activate
 def test_webaudit_run_aggregates_findings_across_checks():
-    responses.add(responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200)
+    responses.add(
+        responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200
+    )
     responses.add(
         responses.GET,
         _ORIGIN,
@@ -63,7 +67,9 @@ def test_webaudit_run_aggregates_findings_across_checks():
 
 @responses.activate
 def test_webaudit_run_calls_on_page_callback():
-    responses.add(responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200)
+    responses.add(
+        responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200
+    )
     responses.add(responses.GET, _ORIGIN, body="<html></html>", status=200)
 
     seen = []
@@ -78,7 +84,9 @@ def test_webaudit_run_raises_for_non_lab_target_without_override():
 
 @responses.activate
 def test_webaudit_run_with_active_probes_includes_offensive_findings():
-    responses.add(responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200)
+    responses.add(
+        responses.GET, "http://example.test/robots.txt", body=_ROBOTS_ALLOW_ALL, status=200
+    )
     responses.add(responses.GET, _ORIGIN, body="<html></html>", status=200)
     responses.add(responses.GET, _BASELINE_RE, body="Not Found", status=404)
     for path in SENSITIVE_PATHS:

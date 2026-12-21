@@ -55,7 +55,9 @@ def render_text(report: AuditReport) -> str:
         "",
     ]
     summary = report.summary()
-    lines.append("summary: " + ", ".join(f"{sev.value}={summary[sev.value]}" for sev in _SEVERITY_ORDER))
+    lines.append(
+        "summary: " + ", ".join(f"{sev.value}={summary[sev.value]}" for sev in _SEVERITY_ORDER)
+    )
     lines.append("")
 
     for finding in report.findings:
@@ -95,8 +97,16 @@ def render_html(report: AuditReport) -> str:
             f"<td>{html.escape(finding.title)}"
             f'<div class="meta">{html.escape(finding.category)} &middot; {html.escape(finding.owasp_ref)}</div>'
             f'<div class="desc">{html.escape(finding.description)}</div>'
-            + (f'<div class="evidence">evidence: {html.escape(finding.evidence)}</div>' if finding.evidence else "")
-            + (f'<div class="fix">fix: {html.escape(finding.remediation)}</div>' if finding.remediation else "")
+            + (
+                f'<div class="evidence">evidence: {html.escape(finding.evidence)}</div>'
+                if finding.evidence
+                else ""
+            )
+            + (
+                f'<div class="fix">fix: {html.escape(finding.remediation)}</div>'
+                if finding.remediation
+                else ""
+            )
             + "</td>"
             f'<td class="url">{html.escape(finding.url)}</td>'
             "</tr>"

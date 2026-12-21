@@ -37,7 +37,13 @@ SENSITIVE_PATHS: tuple[str, ...] = (
 
 
 def _severity_for(path: str) -> Severity:
-    if path.startswith(".git") or path in (".env", ".env.local", "id_rsa", ".ssh/id_rsa", ".htpasswd"):
+    if path.startswith(".git") or path in (
+        ".env",
+        ".env.local",
+        "id_rsa",
+        ".ssh/id_rsa",
+        ".htpasswd",
+    ):
         return Severity.CRITICAL
     return Severity.HIGH
 

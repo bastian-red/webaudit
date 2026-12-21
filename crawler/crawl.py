@@ -11,6 +11,7 @@ from urllib.parse import urldefrag, urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
+from core.html import attr
 from core.models import AuditConfig, PageResult
 
 _LINK_TAGS = {
@@ -32,7 +33,9 @@ def _normalize(url: str) -> str:
     return url
 
 
-def _fetch_robots(session: requests.Session, base_url: str, timeout: float) -> urllib.robotparser.RobotFileParser:
+def _fetch_robots(
+    session: requests.Session, base_url: str, timeout: float
+) -> urllib.robotparser.RobotFileParser:
     parsed = urlparse(base_url)
     robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
     parser = urllib.robotparser.RobotFileParser()
@@ -120,9 +123,9 @@ class Crawler:
     def _extract_links(self, page_url: str, html: str) -> set[str]:
         links: set[str] = set()
         soup = BeautifulSoup(html, "html.parser")
-        for tag_name, attr in _LINK_TAGS.items():
+        for tag_name, attr_name in _LINK_TAGS.items():
             for tag in soup.find_all(tag_name):
-                value = tag.get(attr)
+                value = attr(tag, attr_name)
                 if not value:
                     continue
                 absolute = urljoin(page_url, value)

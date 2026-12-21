@@ -30,7 +30,12 @@ def test_probe_finds_real_exposed_files():
         if path in (".env", ".git/HEAD"):
             continue
         responses.add(responses.GET, _ORIGIN + path, body="Not Found", status=404)
-    responses.add(responses.GET, _ORIGIN + ".env", body="DATABASE_URL=postgres://demo\nSECRET_KEY=x\n", status=200)
+    responses.add(
+        responses.GET,
+        _ORIGIN + ".env",
+        body="DATABASE_URL=postgres://demo\nSECRET_KEY=x\n",
+        status=200,
+    )
     responses.add(responses.GET, _ORIGIN + ".git/HEAD", body="ref: refs/heads/main\n", status=200)
 
     probe = PathProbe(_config())
@@ -50,12 +55,13 @@ def test_probe_severities_git_and_env_are_critical():
             continue
         responses.add(responses.GET, _ORIGIN + path, body="Not Found", status=404)
     responses.add(responses.GET, _ORIGIN + ".env", body="SECRET=x\n" * 5, status=200)
-    responses.add(responses.GET, _ORIGIN + "backup.zip", body=b"PK\x03\x04" + b"0" * 200, status=200)
+    responses.add(
+        responses.GET, _ORIGIN + "backup.zip", body=b"PK\x03\x04" + b"0" * 200, status=200
+    )
 
     probe = PathProbe(_config())
     findings = probe.probe(_ORIGIN)
 
-    by_path = {f.url.rsplit("/", 1)[-1] or f.url: f for f in findings}
     env_finding = next(f for f in findings if f.url.endswith(".env"))
     backup_finding = next(f for f in findings if f.url.endswith("backup.zip"))
     assert env_finding.severity.value == "critical"

@@ -12,7 +12,7 @@ from collections.abc import Callable
 import requests
 
 from checks import ALL_CHECKS
-from core.models import AuditConfig, AuditReport, PageResult, Severity
+from core.models import AuditConfig, AuditReport, Finding, PageResult, Severity
 from crawler.crawl import Crawler
 from offensive.guard import require_lab_target
 from offensive.path_probe import PathProbe
@@ -56,7 +56,7 @@ class WebAuditor:
     ) -> AuditReport:
         require_lab_target(target_url, allow_override=self.config.i_understand_lab)
 
-        findings = []
+        findings: list[Finding] = []
         pages_scanned = 0
         for page in self.crawler.crawl(target_url, on_page=on_page):
             pages_scanned += 1

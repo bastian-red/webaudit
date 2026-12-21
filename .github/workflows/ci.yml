@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    uses: bastian-red/ci-workflows/.github/workflows/python-ci.yml@bc1cdc85d9c985f941a20ca669e0f785ed5f5ad3 # v1.0.0
+    with:
+      install: pip install -r requirements-dev.txt
+      mypy-targets: .
+      extra-check: python -m evals.run_checks
+  secrets:
+    uses: bastian-red/ci-workflows/.github/workflows/gitleaks.yml@bc1cdc85d9c985f941a20ca669e0f785ed5f5ad3 # v1.0.0

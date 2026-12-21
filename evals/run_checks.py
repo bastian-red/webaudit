@@ -53,11 +53,21 @@ def _confusion(records: list[dict]) -> dict:
     precision = tp / (tp + fp) if (tp + fp) else 1.0
     recall = tp / (tp + fn) if (tp + fn) else 1.0
     f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0
-    return {"tp": tp, "fp": fp, "tn": tn, "fn": fn, "precision": precision, "recall": recall, "f1": f1}
+    return {
+        "tp": tp,
+        "fp": fp,
+        "tn": tn,
+        "fn": fn,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+    }
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run precision/recall gate for webaudit's check modules.")
+    parser = argparse.ArgumentParser(
+        description="Run precision/recall gate for webaudit's check modules."
+    )
     parser.add_argument("--seed", type=int, default=1337)
     parser.add_argument("--n", type=int, default=200, help="Synthetic cases per category.")
     parser.add_argument("--precision", type=float, default=0.98)
